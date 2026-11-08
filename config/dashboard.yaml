@@ -1,8 +1,22 @@
 # Dashboard display settings (read by the Streamlit app only).
+# Refresh rate is DASHBOARD_REFRESH_SECONDS in .env.
+
+stale_after_s: 600      # Live shows "Data is stale" when the last sample is older than this
 
 battery_icon:
   yellow_below: 50      # % SOC; green at or above
   red_below: 25         # % SOC
+
+# Live page power + SOC plot. The power axis starts at [min_kw, max_kw] and widens in
+# step_kw increments while data outside it is in the window. SOC is fixed at 0-100 %.
+power_plot:
+  min_kw: -10
+  max_kw: 10
+  grid_kw: 2            # power gridline / tick spacing
+  step_kw: 2            # widening increment
+  soc_tick_pct: 10
+  fill_alpha: 0.08      # 0 = no fill under power curves (fill is to 0 kW)
+  soc_fill_alpha: 0.08  # fill under SOC (to 0 %)
 
 # "Time remaining for critical loads": a planning number for no sun, no grid.
 # See src/eg4mon/runtime.py for the model.

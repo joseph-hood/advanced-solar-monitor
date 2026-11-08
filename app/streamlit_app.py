@@ -1,8 +1,9 @@
 """eg4mon dashboard entry point: `eg4mon dashboard` or `streamlit run app/streamlit_app.py`."""
 
 import streamlit as st
+from common import S
 
-st.set_page_config(page_title="EG4 Monitor", page_icon="🔋", layout="wide")
+st.set_page_config(page_title=S.station_name, page_icon="🔋", layout="wide")
 
 pages = [
     st.Page("pages/live.py", title="Live", icon=":material/bolt:", default=True),

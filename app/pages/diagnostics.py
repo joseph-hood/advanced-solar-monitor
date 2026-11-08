@@ -2,9 +2,28 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from common import COLORS, ApiError, S, cached_get, plot_layout, range_picker, show_api_error, to_df
+from common import COLORS, ApiError, S, api_get, cached_get, fmt_age, plot_layout, range_picker, show_api_error, to_df
 
 st.title("Model diagnostics")
+
+try:
+    latest = api_get("/latest")
+except ApiError as e:
+    show_api_error(e)
+    st.stop()
+r = latest.get("reading") or {}
+sigma = latest.get("sigma")
+st.subheader("Current estimate")
+c = st.columns(4)
+c[0].metric("Estimate σ", "-" if sigma is None else f"{sigma * 100:.2f} %",
+            help="sqrt(Pcov). Grows with time since the last full charge or correction.")
+c[1].metric("Since full reset", fmt_age(latest.get("since_reset_s")))
+c[2].metric("Quality", "Degraded" if latest.get("degraded") else "OK",
+            help="Degraded after a data gap, until a full charge or σ recovers.")
+c[3].metric("V residual (latest)", "-" if r.get("v_resid") is None else f"{r['v_resid']:+.3f} V",
+            help="measured − model-predicted")
+
+st.subheader("Over the selected range")
 t0, t1 = range_picker("diag", default="3 d")
 try:
     rng = cached_get("/range", **{"from": int(t0), "to": int(t1), "bucket": 300})
@@ -25,8 +44,7 @@ resid = df["v_resid"].dropna()
 c = st.columns(4)
 c[0].metric("Voltage RMS residual", f"{np.sqrt((resid ** 2).mean()):.3f} V", help="Fit on the fixture: 0.112 V")
 c[1].metric("Mean residual", f"{resid.mean():+.3f} V")
-c[2].metric("Current σ", f"{np.sqrt(df['pcov'].iloc[-1]) * 100:.2f} %")
-c[3].metric("Params hash", params["hash"])
+c[2].metric("Params hash", params["hash"])
 
 left, right = st.columns([2, 1])
 fig = go.Figure()

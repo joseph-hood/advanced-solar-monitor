@@ -23,11 +23,16 @@ COLORS = {
     # Power flows (owner's choice, used on Live and History)
     "pv": "#2a78d6",         # solar: blue
     "load": "#eda100",       # consumption: yellow
-    "battery": "#2e9e3e",    # battery: green
+    "battery": "#b39ddb",    # battery charge/discharge: light purple
     "grid": "#e34948",       # grid: red
-    "soc": "#b39ddb",        # SOC overlay: light purple
+    "soc": "#2e9e3e"         # battery SOC overlay: green to match icon
 }
 STATUS = {"good": "#0ca30c", "warning": "#fab219", "critical": "#d12f2f"}
+
+
+def rgba(hex_color: str, alpha: float) -> str:
+    h = hex_color.lstrip("#")
+    return f"rgba({int(h[0:2], 16)},{int(h[2:4], 16)},{int(h[4:6], 16)},{alpha})"
 
 
 class ApiError(RuntimeError):

@@ -46,6 +46,7 @@ class Settings(BaseSettings):
     site_tz: str = "UTC"
 
     # --- API / dashboard ----------------------------------------------------
+    station_name: str = "My Station"
     api_host: str = "0.0.0.0"
     api_port: int = 8000
     api_token: SecretStr = SecretStr("")  # optional bearer token; empty = no auth
